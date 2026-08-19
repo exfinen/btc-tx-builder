@@ -1,4 +1,4 @@
-use super::{field::{Field, Scalar}, point::Point, secp256k1::Secp256k1};
+use super::{field::Scalar, point::Point, secp256k1::Secp256k1};
 use rug::Integer;
 
 #[derive(Debug, Clone)]
@@ -9,12 +9,8 @@ pub struct Signature {
 
 pub fn sign(priv_key: &Scalar, z: &Scalar) -> Signature {
   let f_n = Secp256k1::scalar_group();
-  ecdsa_sign(priv_key, z, &f_n)
-}
-
-fn ecdsa_sign(priv_key: &Scalar, z: &Scalar, f_n: &Field) -> Signature {
   loop {
-    let k = Scalar::rand(f_n);
+    let k = Scalar::rand(&f_n);
     let r_point = Secp256k1::g() * &k;
     let (r, k_inv) = match r_point {
       Point::AtInfinity => continue,
