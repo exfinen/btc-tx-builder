@@ -39,6 +39,7 @@ impl Scalar {
     let bytes = (order.significant_bits() as usize + 7) / 8;
     let mut buf = vec![0u8; bytes];
     loop {
+      // unwrap: fails only if OS can't provide entropy (early boot, restricted sandbox)
       getrandom::getrandom(&mut buf).unwrap();
       let x = Integer::from_digits(&buf, rug::integer::Order::Msf);
       if x != 0 && &x < order {

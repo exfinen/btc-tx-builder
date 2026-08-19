@@ -31,6 +31,9 @@ enum Error {
 
   #[error("failed to generate random bytes: {0}")]
   Rand(getrandom::Error),
+
+  #[error("private key produced point at infinity")]
+  PointAtInfinity,
 }
 
 #[derive(Parser)]
@@ -88,7 +91,7 @@ fn main() -> Result<(), Error> {
       getrandom::getrandom(&mut bytes).map_err(Error::Rand)?;
       let priv_key = Secp256k1::scalar_group().scalar_from_hex(&hex::encode(bytes))?;
       let pub_key = Secp256k1::g() * &priv_key;
-      let sec = pub_key.to_compressed_sec().expect("privkey produced point at infinity");
+      let sec = pub_key.to_compressed_sec().ok_or(Error::PointAtInfinity)?;
       let h = hash160(&sec);
       let mut payload = vec![0x6fu8]; // testnet P2PKH version byte
       payload.extend_from_slice(&h);
